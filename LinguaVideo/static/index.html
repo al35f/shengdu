@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声渡 · 中文视频转英文</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/ui.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#home"><img src="/static/logo.svg" alt="" width="38" height="38">声渡</a>
+  <nav><a href="#home" id="homeLink" class="active">视频翻译</a><a href="#history" id="histLink">历史记录<b id="activeDot" hidden></b></a></nav>
+  <div class="barRight"><span id="server"><i></i><span>连接中</span></span><button id="help" class="plain" aria-label="使用帮助"><i data-i="help"></i><span>使用帮助</span></button></div>
+</div></header>
+<div class="wash" aria-hidden="true"><svg id="waves" viewBox="0 0 1600 360" preserveAspectRatio="none"></svg></div>
+<main>
+<section id="home">
+  <div class="intro"><h1>中文视频转<span>英文<svg viewBox="0 0 86 10"><path d="M2 8Q42 -3 84 5" stroke="#8bbaff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span></h1>
+  <p>提取原视频音色，自动生成英文配音和同步字幕</p></div>
+  <div class="grid">
+    <section class="panel upload">
+      <div class="panelHead"><h2><i data-i="video"></i>上传视频</h2>
+        <button id="demo" class="textButton" hidden><i data-i="circlePlay"></i>使用示例视频</button>
+        <button id="reset" class="textButton" hidden><i data-i="repeat"></i>更换视频</button>
+      </div>
+      <input id="file" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,.m4v" hidden>
+      <div id="drop" tabindex="0" role="button" aria-label="选择或拖入视频">
+        <img class="art" src="/static/translation.svg" alt="" draggable="false">
+        <h3>拖拽视频到这里</h3>
+        <p>支持 MP4、MOV、MKV、WebM 等格式，最大 2 GB</p>
+        <span class="primary pick"><i data-i="upload"></i>选择视频</span>
+      </div>
+      <div id="loading" hidden>
+        <div class="spinner"></div><b id="loadLabel">正在导入视频</b><div class="track"><div id="loaded"></div></div>
+        <button class="textButton" id="abort">取消导入</button>
+      </div>
+      <div id="selected" hidden>
+        <div class="viewer" id="previewWrap">
+          <video id="preview" playsinline preload="metadata"></video>
+          <div id="maskPreview" hidden>English subtitles</div>
+          <div class="previewNote" id="previewNote" hidden>正在准备浏览器预览…</div>
+        </div>
+        <div class="transport"><button class="plain" id="playSrc" aria-label="播放或暂停预览"><i data-i="circlePlay"></i></button>
+          <span id="now">00:00</span><input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="预览进度"><span id="total">00:00</span>
+          <button id="muteSrc" class="plain" aria-label="切换静音"><i data-i="volume"></i></button>
+        </div>
+        <div class="fileBox"><i data-i="file"></i><div><strong id="filename"></strong><small id="metadata"></small></div>
+        <button class="iconButton" title="移除视频" id="remove"><i data-i="x"></i></button></div>
+      </div>
+      <div class="privacy"><i data-i="shield"></i>视频仅在本机处理，不会上传到云端</div>
+    </section>
+    <section class="panel settings">
+      <h2><i data-i="sliders"></i>翻译设置</h2>
+      <div class="field"><label>翻译方向</label>
+        <div class="languages">
+          <span><svg class="flag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#ed4242"/><path fill="#ffdf59" d="m7 4 1 3.1h3L8.5 9l1 3L7 10.3 4.4 12l1-3L3 7.1h3Z M12 3.6l1 .2.5-.8.2 1 .9.3-.8.5.1 1-.8-.6-.9.4.4-.9Zm3 3 1 .1.3-.9.4.9 1 .1-.7.6.2 1-.9-.5-.8.5.2-1Zm.2 3.7 1 .1.3-.9.4.9 1 .1-.7.6.2 1-.9-.5-.8.5.2-1Zm-3 2.1 1 .1.3-.9.4.9 1 .1-.7.6.2 1-.9-.5-.8.5.2-1Z"/></svg>中文</span>
+          <i data-i="arrow"></i>
+          <span><svg class="flag" id="flagEn" viewBox="0 0 24 24"></svg>英文</span>
+        </div>
+      </div>
+      <div class="field voiceField"><label for="voiceBtn">英文配音</label>
+        <button class="textButton" id="voiceSetup" hidden style="float:right">启用原视频音色</button>
+        <div class="voiceRow"><div class="voices">
+          <button id="voiceBtn" aria-expanded="false" aria-haspopup="listbox"><span id="voiceLabel"></span><i data-i="down"></i></button>
+          <div id="voiceMenu" role="listbox" aria-label="英文音色" hidden></div>
+        </div><button class="listen" id="listen"><i data-i="volume"></i>试听</button></div>
+      </div>
+      <div class="opts">
+        <div class="opt"><label for="music">保留背景音乐</label><button class="hint" aria-label="背景音乐说明" data-tip="分离原人声，保留音乐和环境音。处理时间会延长，嘈杂片段可能残留少量人声。"><i data-i="info"></i></button><input class="switch" type="checkbox" id="music" checked role="switch"></div>
+        <div class="opt"><label for="subtitles">添加英文字幕</label><button class="hint" aria-label="英文字幕说明" data-tip="开启后，英文字幕会直接显示在成片中。关闭后仍可下载英文 SRT 字幕。"><i data-i="info"></i></button><input class="switch" type="checkbox" id="subtitles" checked role="switch"></div>
+        <div class="opt"><label for="mask">遮盖原有字幕</label><button class="hint" aria-label="遮盖字幕说明" data-tip="如果原字幕已压进画面，可用深色横条盖住。请在预览中调整位置和高度。"><i data-i="info"></i></button><input class="switch" type="checkbox" id="mask" role="switch"></div>
+        <div id="maskControls" hidden>
+          <div><label for="position">位置</label><input type="range" min="7" max="93" value="89" id="position"><output id="posVal">89%</output></div>
+          <div><label for="height">高度</label><input type="range" min="8" max="40" value="14" id="height"><output id="htVal">14%</output></div>
+          <small>用深色横条覆盖原字幕，可暂停视频对齐位置。</small>
+        </div>
+      </div>
+      <button class="primary start" id="start"><i data-i="spark"></i>开始翻译</button>
+    </section>
+  </div>
+</section>
+<section class="page" id="history" hidden>
+  <div class="pageTitle"><h1>历史记录</h1><a href="#home" class="primary"><i data-i="plus"></i>新建翻译</a></div>
+  <div id="list" class="panel"></div>
+  <p class="privacy"><i data-i="shield"></i>任务保存在这台电脑上，可随时查看和删除</p>
+</section>
+<section class="page" id="job" hidden>
+  <div class="pageTitle"><button class="plain" id="back"><i data-i="back"></i>返回工作台</button>
+    <a href="#history" class="textButton"><i data-i="history"></i>历史记录</a></div>
+  <div id="jobBody"></div>
+</section>
+</main>
+<dialog id="modal"><div class="panelHead"><h2 id="modalTitle"></h2><button class="iconButton" id="close" aria-label="关闭"><i data-i="x"></i></button></div><div id="modalBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
